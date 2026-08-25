@@ -1,0 +1,204 @@
+Agentic Appointment Booking Project Overview
+==========================================
+
+Project Purpose
+---------------
+This project is an AI-powered healthcare appointment assistant that lets users book or check appointments using natural language. Instead of filling forms manually, the user can say something like "Book an appointment with Dr. Sharma tomorrow at 3 PM" and the system interprets the request, checks doctor availability, confirms the booking, and responds in a conversational way.
+
+The system combines:
+- A React frontend for the chat experience
+- A Python backend for orchestration and API services
+- LangGraph and LLM tools for agentic reasoning
+- FastAPI + MCP for tool exposure and business logic
+- PostgreSQL for persistent scheduling data
+- Docker for easy local setup
+
+High-Level Architecture
+----------------------
+User
+  |
+  v
+React + TypeScript Frontend
+  |
+  | HTTP request to /chat
+  v
+FastAPI Chat Service (backend/chat/chat.py)
+  |
+  v
+LangGraph Agent (backend/agents/agent.py)
+  |  - Analyzes user requests
+  |  - Decides when to call tools
+  |  - Tracks conversation state
+  v
+MCP Tool Layer / FastAPI Tools (backend/mcp/server.py)
+  |  - list_doctors
+  |  - check_doctor_availability
+  |  - book_appointment
+  |  - appointments
+  |  - send_email_gmail
+  v
+PostgreSQL Database
+  |
+  v
+Doctor and appointment records
+
+Core Components
+---------------
+1. Frontend
+   Location: frontend/
+   Stack: React, TypeScript, Vite, Tailwind CSS, Shadcn UI
+   Purpose:
+   - Provides the patient-facing chat interface
+   - Sends user requests to the backend
+   - Displays assistant replies and conversation history
+
+   Key file:
+   - frontend/src/components/ChatInterface.tsx
+
+2. Backend Chat API
+   Location: backend/chat/chat.py
+   Purpose:
+   - Handles user chat requests from the frontend
+   - Creates or reuses a thread/session via thread_id
+   - Adds the system prompt and user message into the LangGraph agent
+   - Returns the final assistant response
+
+   Important behavior:
+   - It uses MemorySaver for conversation tracking
+   - The agent is compiled once at startup and reused
+
+3. Agent Layer
+   Location: backend/agents/agent.py
+   Purpose:
+   - Uses LangChain + LangGraph to model the reasoning flow
+   - Binds the LLM to available tools
+   - Decides which tool to call based on the request
+   - Maintains state as messages are processed
+
+   Key concepts:
+   - AgentState: message-based state container
+   - build_agent_graph(): creates the graph for the agent
+   - tools_condition(): routes to tool calls when needed
+   - ToolNode: executes MCP-backed tools
+
+4. MCP / FastAPI Tool Server
+   Location: backend/mcp/server.py
+   Purpose:
+   - Exposes business operations as API endpoints
+   - Publishes those operations via FastAPI MCP
+   - Acts as the bridge between the agent and the database
+
+   Available tool operations:
+   - /book_appointment
+   - /check_doctor_availability/
+   - /list_doctors
+   - /appointments
+   - /send_email_gmail
+
+   These operations are mounted under /mcp and exposed to the LLM agent.
+
+5. Data Layer
+   Location: backend/mcp/db/
+   Purpose:
+   - Defines SQLAlchemy ORM models and Pydantic schemas
+   - Creates the database tables and seeds doctor data
+   - Manages appointment-domain logic
+
+   Files:
+   - database.py: database connection and ORM model definitions
+   - schemas.py: request/response schema models
+   - initial_setup.py: DB initialization and seeding logic
+   - doctors.jsonl: initial doctor dataset
+
+6. Supporting Utilities
+   - backend/agents/mcp_client.py: wraps MCP clients/tools used by the agent
+   - backend/agents/providers.py: provider configuration for LLMs
+   - backend/utils/utils.py: shared helper functionality
+   - backend/tests/run_cli.py: CLI-based test harness
+   - tests/agent_test.py and tests/db_test.py: validation tests
+
+Workflow / Runtime Flow
+----------------------
+1. A user enters a natural-language appointment request in the frontend.
+2. The frontend sends the message to the backend /chat endpoint.
+3. The chat service loads or creates a thread_id and sends the conversation state into the LangGraph agent.
+4. The agent checks whether it needs tooling.
+5. The LLM selects a relevant tool such as checking doctor availability or booking the appointment.
+6. The tool calls the FastAPI MCP server endpoints.
+7. The server queries the PostgreSQL database.
+8. The result is returned to the agent.
+9. The agent converts the raw outcome into a human-friendly response.
+10. The frontend displays the final answer to the user.
+
+Key Business Logic
+------------------
+The application is centered on doctor scheduling and appointment management.
+
+Primary actions:
+- Check if a doctor is available on a specific date
+- List available doctors
+- List existing appointments
+- Book an appointment with a doctor
+- Send a confirmation email after booking
+
+The appointment flow usually includes:
+- doctor lookup
+- availability check
+- slot validation
+- booking insertion
+- confirmation message generation
+
+Data Model
+----------
+The database stores doctor and appointment information.
+
+Doctor objects include:
+- id
+- doctor_name
+- specialization
+
+Appointment objects include:
+- id
+- doctor_id
+- appointment_date
+- patient_name
+- reason
+- status
+
+Schemas in backend/mcp/db/schemas.py define the input/output contracts used by the API.
+
+Environment and Configuration
+-----------------------------
+The project uses environment variables for sensitive configuration such as:
+- GROQ_API_KEY for the LLM API
+- EMAIL_ADDRESS and APP_PASSWORD for Gmail-based email notifications
+
+These values are loaded using python-dotenv.
+
+Deployment / Local Setup
+------------------------
+The app is designed with a containerized local setup.
+
+Main runtime pieces:
+- Backend Python service
+- PostgreSQL database via Docker Compose
+- Frontend app via Vite
+
+Project structure highlights:
+- backend/ contains Python app and MCP logic
+- frontend/ contains web application UI
+- static/ contains workflow/diagram assets
+- tests/ includes backend verification scripts
+
+Summary
+-------
+This is a full-stack AI scheduling assistant that blends conversational AI, business logic, and real database-backed scheduling. The architecture is intentionally modular:
+
+- Frontend handles UX
+- Chat service manages conversation and agent runtime
+- LangGraph agent orchestrates tool use and reasoning
+- MCP server exposes appointment operations
+- PostgreSQL persists data reliably
+- Docker helps run the project consistently in local or deployment environments
+
+In short, the project is an agentic healthcare booking system where natural language requests are transformed into real appointment-management actions using an LLM-guided workflow.
