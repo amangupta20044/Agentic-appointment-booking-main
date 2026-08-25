@@ -1,4 +1,4 @@
-# 🩺 Agentic AI Appointment Assistant
+# 🩺 Agentic AI Healthcare Appointment Assistant
 
 <div align="center">
 
@@ -11,9 +11,9 @@
 [![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)](https://www.docker.com/)
 [![React](https://img.shields.io/badge/React-TypeScript-61DAFB?style=flat&logo=react&logoColor=black)](https://react.dev/)
 
-**An intelligent, agentic healthcare scheduling system powered by LangGraph, MCP tools, and natural language understanding.**
+**An intelligent, agentic healthcare scheduling assistant powered by LangGraph, FastAPI MCP tools, and natural language understanding.**
 
-[🚀 Live Link](https://agentic-appointment-booking.vercel.app/) • [📺 Watch Demo](https://youtu.be/UoAFRcwEC20) · [🐛 Report Bug](https://github.com/Mshahnawaz1/Agentic-appointment-booking/issues) · [✨ Request Feature](https://github.com/Mshahnawaz1/Agentic-appointment-booking/issues).
+[🐛 Report Issue](https://github.com/amangupta20044/Agentic-appointment-booking/issues) · [✨ Request Feature](https://github.com/amangupta20044/Agentic-appointment-booking/issues)
 
 </div>
 
@@ -26,369 +26,262 @@
 - [Tech Stack](#-tech-stack)
 - [Architecture](#-architecture)
 - [Project Structure](#-project-structure)
-- [Getting Started](#-getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Installation](#installation)
-  - [Database Setup](#database-setup)
-  - [Running the App](#running-the-application)
-- [Frontend](#-frontend)
+- [How It Works](#-how-it-works)
+- [Prerequisites](#-prerequisites)
+- [Installation & Setup](#-installation--setup)
+- [Environment Variables](#-environment-variables)
+- [Running Locally](#-running-locally)
 - [Testing](#-testing)
-- [Contributing](#-contributing)
 - [License](#-license)
+- [Acknowledgements](#-acknowledgements)
+- [Author & Maintainer](#-author--maintainer)
 
 ---
 
 ## 🌟 Overview
 
-The **Agentic AI Appointment Assistant** is a full-stack, production-grade healthcare scheduling platform. It leverages **LangGraph** for agentic multi-step reasoning and **LangChain** for LLM orchestration, enabling users to check doctor availability and book appointments through natural language — no forms, no dropdowns, just conversation.
+The **Agentic AI Appointment Assistant** is a full-stack, AI-powered healthcare scheduling application. It enables patients and users to find doctors, check schedule availability, book appointments, and review existing bookings using natural language interaction instead of traditional multi-step web forms.
 
-The system uses **MCP (Model Context Protocol)** to expose scheduling tools as FastAPI endpoints, backed by a **PostgreSQL** database for persistent storage, and served through a polished **React + TypeScript** frontend.
+The system uses **LangGraph** for multi-step reasoning and tool decision-making, connected to a **FastAPI MCP (Model Context Protocol)** server backed by **PostgreSQL** (or SQLite) for persistent data storage, and served via a modern **React + TypeScript** user interface.
 
-> **Example:** _"Book an appointment with Dr. Sharma this Friday at 3 PM"_ → The agent checks availability, confirms the slot, creates the record, and responds with a confirmation.
+> **Example Query:** *"Book an appointment with Dr. Sharma tomorrow at 3 PM"* → The agent analyzes the user's intent, queries doctor availability via MCP tools, creates the database appointment record, and generates a conversational confirmation.
 
 ---
 
 ## 🚀 Key Features
 
-This is not just a chatbot connected via an api call, but an agent that controls multiples tools and uses them according to the user intent.
-The tools currently available to the agent are the following: 
-- check_doctor_availability : Check if the doctor is available on specific date.
-- list_doctors : List of all the doctors in the database.
-- appointments : List of appointments of the doctors
-- book_appointment : Book appointment with doctor on specific date and time.
-- send_email_gmail : When booking is successful, send email to the client.
+The conversational agent operates dynamically by invoking specific system tools based on user input:
 
+- 🩺 **List Doctors (`list_doctors`)**: Retrieves all available doctors and their medical specializations.
+- 📅 **Check Availability (`doctor_availability`)**: Validates doctor availability for a requested date and time slot.
+- 📝 **Book Appointment (`book_appointment`)**: Registers a new appointment slot for a patient.
+- 📋 **View Appointments (`check_all_appointments`)**: Lists scheduled patient appointments.
+- ✉️ **Email Notifications (`send_email_gmail`)**: Sends appointment confirmation details via Gmail SMTP (optional).
 
 | Feature | Description |
 |---|---|
-| 🤖 **Intelligent Reasoning** | LangGraph agent handles multi-step decision-making, slot resolution, and tool orchestration |
-| 🗣️ **Natural Language Booking** | End-to-end appointment scheduling via conversational input |
-| 📅 **Real-time Availability** | Live doctor schedule checking through integrated MCP tool endpoints |
-| 🏥 **Patient Management** | Persistent patient and appointment record management via PostgreSQL |
-| ⚡ **MCP Tool Integration** | FastAPI-powered MCP server exposing scheduling tools to the agent |
-| 🐳 **Containerized Setup** | Docker Compose for easy, reproducible database bootstrapping |
-| 🖥️ **React Frontend** | Full-featured chat interface with Shadcn/UI components |
-| 🧪 **Test Suite** | Agent and database integration tests included |
+| 🤖 **Intelligent Reasoning** | LangGraph agent handles multi-step decision-making and slot validation |
+| 🗣️ **Conversational Interface** | Natural language appointment booking without manual web forms |
+| ⚡ **MCP Tool Server** | FastAPI-powered Model Context Protocol server exposing scheduling tools |
+| 🗄️ **Persistent Data Storage** | PostgreSQL / SQLAlchemy backend for persistent doctor and appointment records |
+| 🐳 **Docker Ready** | Containerized database setup via Docker Compose |
+| 🖥️ **Modern UI** | React + TypeScript + Vite frontend styled with Tailwind CSS and Shadcn UI |
 
 ---
 
 ## 🛠️ Tech Stack
 
 ### Backend
-| Layer | Technology |
-|---|---|
-| **Agent Orchestration** | [LangGraph](https://github.com/langchain-ai/langgraph) |
-| **LLM Framework** | [LangChain](https://github.com/langchain-ai/langchain) |
-| **API / MCP Server** | [FastAPI](https://fastapi.tiangolo.com/) |
-| **Database** | [PostgreSQL](https://www.postgresql.org/) |
-| **ORM / Validation** | [Pydantic](https://docs.pydantic.dev/) |
-| **Containerization** | [Docker](https://www.docker.com/) & Docker Compose |
-| **Package Manager** | [uv](https://github.com/astral-sh/uv) |
+- **Agent Orchestration**: [LangGraph](https://github.com/langchain-ai/langgraph)
+- **LLM Framework**: [LangChain](https://github.com/langchain-ai/langchain) & [Groq API](https://groq.com/)
+- **API & MCP Server**: [FastAPI](https://fastapi.tiangolo.com/) & [FastAPI-MCP](https://github.com/jlowin/fastapi-mcp)
+- **Database & ORM**: [PostgreSQL](https://www.postgresql.org/) / [SQLite](https://www.sqlite.org/) with [SQLAlchemy](https://www.sqlalchemy.org/)
+- **Validation**: [Pydantic v2](https://docs.pydantic.dev/)
+- **Containerization**: [Docker](https://www.docker.com/) & Docker Compose
+- **Python Package Manager**: [uv](https://github.com/astral-sh/uv)
 
 ### Frontend
-| Layer | Technology |
-|---|---|
-| **Framework** | [React 18](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/) |
-| **Build Tool** | [Vite](https://vitejs.dev/) |
-| **UI Components** | [Shadcn/UI](https://ui.shadcn.com/) + [Tailwind CSS](https://tailwindcss.com/) |
-| **Testing** | [Vitest](https://vitest.dev/) |
+- **Framework**: [React 18](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
+- **Build Tool**: [Vite](https://vitejs.dev/)
+- **Styling & Components**: [Tailwind CSS](https://tailwindcss.com/) + [Shadcn UI](https://ui.shadcn.com/)
+- **Testing**: [Vitest](https://vitest.dev/)
 
 ---
 
 ## 🏛️ Architecture
 
-```
+```text
 User (Natural Language)
         │
         ▼
   ┌─────────────┐
-  │  React UI   │  ← Chat interface (TypeScript + Shadcn/UI)
+  │  React UI   │  ← Chat interface (TypeScript + Vite) [Port 5173]
   └──────┬──────┘
-         │ HTTP
+         │ HTTP POST /chat
          ▼
   ┌─────────────────────┐
-  │   FastAPI App        │  ← Entry point / chat handler
+  │   FastAPI Chat      │  ← Session memory & LangGraph agent runtime [Port 8001]
   └──────────┬──────────┘
              │
              ▼
   ┌─────────────────────┐
-  │   LangGraph Agent   │  ← Reasoning, planning, tool selection
-  │   (agent.py)        │
+  │   LangGraph Agent   │  ← Intent recognition, tool selection, reasoning
   └──────────┬──────────┘
-             │  Tool calls via MCP
+             │ Tool execution via MCP (SSE)
              ▼
   ┌─────────────────────┐
-  │   MCP Server        │  ← FastAPI endpoints exposing scheduling tools
-  │   (server.py)       │
+  │   MCP Tool Server   │  ← FastAPI endpoints for appointment logic [Port 8000]
   └──────────┬──────────┘
-             │  SQL queries
+             │ SQLAlchemy ORM
              ▼
   ┌─────────────────────┐
-  │    PostgreSQL DB     │  ← Doctors, patients, appointments
+  │  PostgreSQL / DB    │  ← Doctors & appointments persistent storage
   └─────────────────────┘
 ```
-
-### Agent Workflow
-
-1. **User Input** — Natural language request arrives at the chat endpoint
-2. **Intent Analysis** — LangGraph agent parses intent and identifies required parameters
-3. **Tool Selection** — Agent selects appropriate MCP tools (check availability, create booking, etc.)
-4. **Tool Execution** — FastAPI MCP server executes the tool against PostgreSQL
-5. **Response Generation** — Agent synthesizes results into a natural language confirmation
-
-![Workflow Diagram](static/workflow.png)
 
 ---
 
 ## 📂 Project Structure
 
-```
-agentic-appointment-booking/
+```text
+Agentic-appointment-booking/
 │
 ├── backend/
 │   ├── agents/
-│   │   ├── agent.py          # LangGraph agent definition & reasoning logic
-│   │   ├── mcp_client.py     # MCP client for tool communication
+│   │   ├── agent.py          # LangGraph agent graph definition & prompt
+│   │   ├── mcp_client.py     # MCP client for tool fetching
 │   │   └── providers.py      # LLM provider configuration
 │   │
 │   ├── chat/
-│   │   ├── chat.py           # Chat handler / conversation manager
-│   │   └── prototype.ipynb   # Development prototyping notebook
+│   │   ├── chat.py           # Chat API endpoint (/chat) on Port 8001
+│   │   └── prototype.ipynb   # Prototyping notebook
 │   │
 │   ├── mcp/
 │   │   ├── db/
-│   │   │   ├── database.py   # DB connection & session management
-│   │   │   ├── doctors.jsonl # Seed data for doctors
-│   │   │   ├── initial_setup.py  # DB schema init & seeding
-│   │   │   └── schemas.py    # Pydantic models & DB schemas
-│   │   ├── client.py         # MCP client utilities
-│   │   └── server.py         # FastAPI MCP tool server
+│   │   │   ├── database.py   # SQLAlchemy models & DB connection
+│   │   │   ├── doctors.jsonl # Initial doctor seed data
+│   │   │   ├── initial_setup.py  # DB initialization & seeding script
+│   │   │   └── schemas.py    # Pydantic request/response schemas
+│   │   ├── client.py         # MCP client helper script
+│   │   └── server.py         # FastAPI MCP tool server on Port 8000
 │   │
 │   ├── tests/
-│   │   └── run_cli.py        # CLI test runner for agent interactions
+│   │   └── run_cli.py        # Interactive CLI runner for testing
 │   │
-│   ├── utils/
-│   │   └── utils.py          # Shared utility functions
-│   │
-│   ├── docker-compose.yml    # PostgreSQL container definition
-│   ├── Dockerfile            # Backend container image
+│   ├── docker-compose.yml    # Docker Compose setup for PostgreSQL
+│   ├── Dockerfile            # Backend Dockerfile
 │   └── pyproject.toml        # Python dependencies (uv)
 │
-├── frontend/
-├── tests/
-│   ├── agent_test.py         # Agent integration tests
-│   └── db_test.py            # Database tests
-├── static/                   # Workflow diagrams & demo assets
+├── frontend/                 # React + TypeScript Vite frontend
+│   ├── src/
+│   │   └── components/
+│   │       └── ChatInterface.tsx  # Main chat component
+│   └── package.json
+│
+├── tests/                    # Integration tests
+│   ├── agent_test.py
+│   └── db_test.py
+│
 └── README.md
 ```
 
 ---
 
-## ⚡ Getting Started
+## 🔑 Environment Variables
+
+Create a `.env` file in the `backend/` directory with the following configuration placeholders:
+
+```env
+# Database Connection (PostgreSQL or SQLite)
+DB_URL=postgresql+psycopg2://myuser:mypassword@localhost:5432/school
+DATABASE_URL=postgresql+psycopg2://myuser:mypassword@localhost:5432/school
+
+# MCP Server Endpoint
+MCP_SERVER_URL=http://localhost:8000/mcp/
+
+# LLM Provider API Key (Required)
+GROQ_API_KEY=your_groq_api_key
+
+# Gmail Confirmation Notifications (Optional)
+EMAIL_ADDRESS=your_email@gmail.com
+APP_PASSWORD=your_gmail_app_password
+```
+
+---
+
+## ⚡ Getting Started & Running Locally
 
 ### Prerequisites
 
-Make sure you have the following installed:
+- **Python 3.10+** (or [uv](https://github.com/astral-sh/uv))
+- **Node.js 18+** & **npm**
+- **Docker** (optional, for PostgreSQL container)
 
-- **Python 3.10+**
-- **Docker** & **Docker Compose**
-- **Node.js 18+** & **npm/bun** (for frontend)
-- **[uv](https://github.com/astral-sh/uv)** — fast Python package manager *(recommended)*
-
----
-
-### Installation
-
-#### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/Mshahnawaz1/Agentic-appointment-booking.git
+git clone https://github.com/amangupta20044/Agentic-appointment-booking.git
 cd Agentic-appointment-booking
 ```
 
-#### 2. Set up backend
+### 2. Set Up the Backend Environment
 
 ```bash
 cd backend
 
-# Create virtual environment and install dependencies
-uv venv
-source .venv/bin/activate       # Windows: .venv\Scripts\activate
-
-uv pip install -r pyproject.toml
+# Create virtual environment and install dependencies using uv
+uv sync
 ```
 
-#### 3. Configure environment variables
+### 3. Initialize the Database
 
-Copy the example env file and fill in your values:
+Start PostgreSQL via Docker (or use SQLite fallback):
 
 ```bash
-cp .env.example .env
+# Option A: Start PostgreSQL container
+docker compose up -d postgres
+
+# Option B: Run database setup script to create tables and seed doctors
+PYTHONPATH=. uv run python mcp/db/initial_setup.py
 ```
 
-Edit `.env`:
+### 4. Start Backend Services
 
-```env
-# PostgreSQL
-POSTGRES_USER=myuser
-POSTGRES_PASSWORD=mypassword
-POSTGRES_DB=appointments_db
-POSTGRES_HOST=localhost
-POSTGRES_PORT=5432
-
-# LLM Provider (add your API key)
-OPENAI_API_KEY=sk-...
-# or
-ANTHROPIC_API_KEY=sk-ant-...
-```
-
----
-
-### Database Setup
-
-#### Start the PostgreSQL container
-
+**Terminal 1 — Start MCP Tool Server (Port 8000)**:
 ```bash
 cd backend
-docker-compose up -d
+PYTHONPATH=. uv run python mcp/server.py
 ```
 
-#### Initialize the schema and seed doctor data
-
-```bash
-python mcp/db/initial_setup.py
-```
-
-This will create the required tables and populate them with initial doctor records from `doctors.jsonl`.
-
----
-
-### Running the Application
-
-Choose the setup that suits you:
-
-<details open>
-<summary><b>🐳 Option A — Docker (all services)</b></summary>
-
-```bash
-docker-compose up --build
-```
-
-That's it. Docker Compose will start the database, MCP server, chat API, and frontend together.
-
-| Service | URL |
-|---|---|
-| Chat API | http://127.0.0.1:8000 |
-| MCP Server | http://127.0.0.1:8001 |
-| Frontend | http://localhost:5173 |
-| API Docs | http://127.0.0.1:8000/docs |
-
-To stop all services:
-```bash
-docker-compose down
-```
-
-</details>
-
-<details>
-<summary><b>🖥️ Option B — Local (without Docker)</b></summary>
-
-**Terminal 1 — MCP Tool Server**
+**Terminal 2 — Start Chat API Service (Port 8001)**:
 ```bash
 cd backend
-uvicorn mcp.server:app --reload --port 8001
+PYTHONPATH=. uv run python chat/chat.py
 ```
 
-**Terminal 2 — Chat API**
-```bash
-cd backend
-uvicorn chat.chat:app --reload --port 8000
-```
+### 5. Start the Frontend UI
 
-**Terminal 3 — Frontend**
+**Terminal 3 — Start React Frontend**:
 ```bash
 cd frontend
-npm install && npm run dev
+npm install
+npm run dev
 ```
 
-| Service | URL |
-|---|---|
-| Chat API | http://127.0.0.1:8000 |
-| MCP Server | http://127.0.0.1:8001 |
-| Frontend | http://localhost:5173 |
-| API Docs | http://127.0.0.1:8000/docs |
-
-</details>
+Open [http://localhost:5173](http://localhost:5173) in your browser to start interacting with the Healthcare Assistant.
 
 ---
 
 ## 🧪 Testing
 
-#### Backend — Agent & Database tests
-
 ```bash
-# From the project root
-python -m pytest tests/
+# Run database integration tests
+cd backend
+PYTHONPATH=. uv run pytest ../tests/db_test.py
 
-# Or run individual test files
-python tests/agent_test.py
-python tests/db_test.py
+# Run CLI agent test harness
+cd backend
+PYTHONPATH=. uv run python tests/run_cli.py
 ```
-
-#### Backend — CLI agent interaction
-
-```bash
-python backend/tests/run_cli.py
-```
-
-#### Frontend — Vitest unit tests
-
-```bash
-cd frontend
-npm run test
-```
-
----
-
-## 🤝 Contributing
-
-Contributions are what make the open-source community such an amazing place to learn, inspire, and create. Any contributions are **greatly appreciated**.
-
-1. **Fork** the repository
-2. **Create** your feature branch
-   ```bash
-   git checkout -b feature/AmazingFeature
-   ```
-3. **Commit** your changes
-   ```bash
-   git commit -m 'Add some AmazingFeature'
-   ```
-4. **Push** to the branch
-   ```bash
-   git push origin feature/AmazingFeature
-   ```
-5. **Open** a Pull Request
-
-Please make sure your code follows the existing style and includes relevant tests.
 
 ---
 
 ## 📄 License
 
-Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for more information.
+This project is open-source under the [MIT License](LICENSE).
 
 ---
 
-## 🙏 Acknowledgements
+## 🙏 Acknowledgements & Credits
 
-- [LangGraph](https://github.com/langchain-ai/langgraph) — Agentic workflow orchestration
-- [LangChain](https://github.com/langchain-ai/langchain) — LLM abstraction layer
-- [FastAPI](https://fastapi.tiangolo.com/) — High-performance Python API framework
-- [Shadcn/UI](https://ui.shadcn.com/) — Beautiful, accessible React components
-- [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) — Tool communication standard
+- Originally created by [Mshahnawaz1](https://github.com/Mshahnawaz1/Agentic-appointment-booking).
+- Built with [LangGraph](https://github.com/langchain-ai/langgraph), [FastAPI](https://fastapi.tiangolo.com/), and [FastAPI-MCP](https://github.com/jlowin/fastapi-mcp).
 
 ---
 
-<div align="center">
-  Made with ❤️ by <a href="https://github.com/Mshahnawaz1">Mshahnawaz1</a>
-</div>
+## 👤 Author & Maintainer
+
+**Aman Gupta**
+- **GitHub**: [amangupta20044](https://github.com/amangupta20044)
+- **LinkedIn**: [Add your LinkedIn URL]
+- **Email**: [Add your email]
